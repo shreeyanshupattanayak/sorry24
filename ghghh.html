@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sorry Sagu</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #ffdde1, #ee9ca7);
+      font-family: Arial, sans-serif;
+    }
+
+    .box {
+      background: white;
+      padding: 30px;
+      border-radius: 18px;
+      text-align: center;
+      width: 330px;
+      z-index: 2;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.25);
+      animation: pop 1s ease;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.6); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    h1 {
+      color: #ff4d6d;
+      margin-bottom: 10px;
+    }
+
+    #text {
+      color: #333;
+      font-size: 16px;
+      min-height: 70px;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 10px 22px;
+      border: none;
+      border-radius: 20px;
+      background: #ff4d6d;
+      color: white;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #e63950;
+    }
+
+    .msg {
+      margin-top: 15px;
+      color: green;
+      font-weight: bold;
+      display: none;
+    }
+
+    /* floating hearts */
+    .heart {
+      position: absolute;
+      bottom: -20px;
+      color: rgba(255, 77, 109, 0.7);
+      animation: float 6s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0); opacity: 1; }
+      100% { transform: translateY(-100vh); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="box">
+    <h1>Sorry Sagu 💗</h1>
+    <p id="text"></p>
+    <button onclick="acceptSorry()">Maaf kar do</button>
+    <div class="msg" id="msg">Thank you ❤️ Tum bahut important ho</div>
+  </div>
+
+  <script>
+    /* typing animation */
+    const message =
+      "Mujhse galti ho gayi.\n" +
+      "Main tumhe hurt karna nahi chahta tha.\n" +
+      "Please ek chance de do 🙏";
+
+    let i = 0;
+    const textEl = document.getElementById("text");
+
+    function typeText() {
+      if (i < message.length) {
+        textEl.innerHTML += message[i] === "\n" ? "<br>" : message[i];
+        i++;
+        setTimeout(typeText, 40);
+      }
+    }
+    typeText();
+
+    /* floating hearts continuously */
+    setInterval(() => {
+      const heart = document.createElement("div");
+      heart.className = "heart";
+      heart.innerHTML = "💖";
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.fontSize = (14 + Math.random() * 22) + "px";
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 6000);
+    }, 500);
+
+    /* 🎵 romantic soft music (bell/piano vibe) */
+    let audioCtx;
+    let notes = [523, 659, 784, 659]; // romantic sequence
+    let noteIndex = 0;
+    let musicStarted = false;
+
+    function startMusic() {
+      if (musicStarted) return;
+      musicStarted = true;
+
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+      setInterval(() => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = "triangle"; // soft bell / piano feel
+        osc.frequency.value = notes[noteIndex % notes.length];
+
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(
+          0.001,
+          audioCtx.currentTime + 1
+        );
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start();
+        osc.stop(audioCtx.currentTime + 1);
+
+        noteIndex++;
+      }, 700);
+    }
+
+    /* button click */
+    function acceptSorry() {
+      document.getElementById("msg").style.display = "block";
+      startMusic();
+
+      // heart blast 💥
+      for (let j = 0; j < 25; j++) {
+        const heart = document.createElement("div");
+        heart.className = "heart";
+        heart.innerHTML = "💗";
+        heart.style.left = "50vw";
+        heart.style.fontSize = "24px";
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 3000);
+      }
+    }
+  </script>
+
+</body>
+</html>
